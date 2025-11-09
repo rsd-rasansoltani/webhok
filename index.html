@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت وبهوک ربات تلگرام</title>
+    <style>
+        body {
+            font-family: "Vazirmatn", sans-serif;
+            background: linear-gradient(135deg, #0d1117, #161b22);
+            color: #e6edf3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            gap: 1rem;
+            margin: 0;
+            text-align: center;
+        }
+        h2 {
+            color: #58a6ff;
+            font-weight: 600;
+        }
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 0 15px rgba(88, 166, 255, 0.1);
+            transition: 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 0 25px rgba(88, 166, 255, 0.2);
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            background: #0d1117;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: #58a6ff;
+            box-shadow: 0 0 5px #58a6ff;
+        }
+        button {
+            background: #238636;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2ea043;
+        }
+        button.delete {
+            background: #da3633;
+        }
+        button.delete:hover {
+            background: #f85149;
+        }
+        #result {
+            margin-top: 15px;
+            word-break: break-all;
+            background: #0d1117;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            text-align: left;
+            font-size: 13px;
+            border: 1px solid #30363d;
+        }
+        .fade {
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+        footer {
+            position: fixed;
+            bottom: 10px;
+            color: #8b949e;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🔗 تنظیم یا حذف Webhook ربات تلگرام</h2>
+
+    <div class="card">
+        <input id="token" placeholder="توکن ربات تلگرام را وارد کنید">
+        <input id="url" placeholder="آدرس Cloudflare Workers را وارد کنید (مثلاً https://example.workers.dev)">
+        
+        <div>
+            <button onclick="setWebhook()">تنظیم وبهوک</button>
+            <button class="delete" onclick="deleteWebhook()">حذف وبهوک</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <footer>ساخته‌شده با ❤️ توسط راسان دیزاین</footer>
+
+    <script>
+        function setWebhook() {
+            const token = document.getElementById("token").value.trim();
+            const url = document.getElementById("url").value.trim();
+            const resultDiv = document.getElementById("result");
+
+            if (!token || !url) {
+                showResult("⚠️ لطفاً توکن و آدرس را وارد کنید.");
+                return;
+            }
+
+            const webhookURL = `https://api.telegram.org/bot${token}/setWebhook?url=${encodeURIComponent(url)}`;
+            showResult(`
+                ✅ لینک تنظیم وبهوک ساخته شد:<br><br>
+                <a href="${webhookURL}" target="_blank" style="color:#58a6ff;">${webhookURL}</a><br><br>
+                <button onclick="copyToClipboard('${webhookURL}')">📋 کپی لینک</button>
+            `);
+        }
+
+        function deleteWebhook() {
+            const token = document.getElementById("token").value.trim();
+            const resultDiv = document.getElementById("result");
+
+            if (!token) {
+                showResult("⚠️ لطفاً فقط توکن ربات را وارد کنید.");
+                return;
+            }
+
+            const deleteURL = `https://api.telegram.org/bot${token}/deleteWebhook`;
+            showResult(`
+                🧹 لینک حذف وبهوک ساخته شد:<br><br>
+                <a href="${deleteURL}" target="_blank" style="color:#f85149;">${deleteURL}</a><br><br>
+                <button onclick="copyToClipboard('${deleteURL}')">📋 کپی لینک</button>
+            `);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            showResult("✅ لینک در کلیپ‌بورد کپی شد!");
+            setTimeout(() => document.getElementById("result").innerHTML = "", 2000);
+        }
+
+        function showResult(html) {
+            const div = document.getElementById("result");
+            div.innerHTML = html;
+            div.classList.add("fade");
+            setTimeout(() => div.classList.remove("fade"), 400);
+        }
+    </script>
+
+</body>
+</html>
